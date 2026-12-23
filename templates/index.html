@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Task Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="page">
+        <header class="header">
+            <div class="brand-icon">✓</div>
+            <p class="eyebrow">STUDENT PRODUCTIVITY</p>
+            <h1>Student Task Tracker</h1>
+            <p class="subtitle">Plan your work. Complete your goals.</p>
+        </header>
+
+        <section class="stats" aria-label="Task summary">
+            <div class="stat-card">
+                <span class="stat-number">{{ total }}</span>
+                <span class="stat-label">Total tasks</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">{{ pending_count }}</span>
+                <span class="stat-label">Pending</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">{{ completed_count }}</span>
+                <span class="stat-label">Completed</span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Add a new task</h2>
+            <form class="add-form" action="{{ url_for('add_task') }}" method="POST">
+                <input type="text" name="title" maxlength="120"
+                       placeholder="Example: Complete Java assignment"
+                       aria-label="Task name" required>
+                <button class="primary-button" type="submit">+ Add Task</button>
+            </form>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="flash" role="status">
+                        {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <div class="task-heading">
+                <h2>My tasks</h2>
+                <span>{{ total }} item(s)</span>
+            </div>
+
+            {% if tasks %}
+                <ul class="task-list">
+                    {% for task in tasks %}
+                        <li class="task-item {% if task.completed %}is-completed{% endif %}">
+                            <div class="task-info">
+                                <span class="task-status">{% if task.completed %}✓{% else %}•{% endif %}</span>
+                                <span class="task-title">{{ task.title }}</span>
+                            </div>
+                            <div class="task-actions">
+                                <form action="{{ url_for('complete_task', task_id=task.id) }}" method="POST">
+                                    <button class="small-button" type="submit">
+                                        {% if task.completed %}Undo{% else %}Complete{% endif %}
+                                    </button>
+                                </form>
+                                <form action="{{ url_for('delete_task', task_id=task.id) }}" method="POST"
+                                      onsubmit="return confirm('Delete this task?');">
+                                    <button class="small-button delete-button" type="submit">Delete</button>
+                                </form>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">📝</div>
+                    <strong>No tasks yet</strong>
+                    <p>Add your first task using the box above.</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <footer>Student Task Tracker · Python Flask Mini Project</footer>
+    </main>
+</body>
+</html>
