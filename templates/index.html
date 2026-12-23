@@ -50,8 +50,17 @@
 
             <div class="task-heading">
                 <h2>My tasks</h2>
-                <span>{{ total }} item(s)</span>
+                <span>{{ tasks|length }} item(s)</span>
             </div>
+
+            <form action="{{ url_for('home') }}" method="GET" class="add-form">
+                <input type="text" name="search"
+                       placeholder="Search tasks..."
+                       value="{{ search_query }}"
+                       aria-label="Search tasks">
+                <button class="primary-button" type="submit">Search</button>
+                <a href="{{ url_for('home') }}">Clear</a>
+            </form>
 
             {% if tasks %}
                 <ul class="task-list">
@@ -78,8 +87,16 @@
             {% else %}
                 <div class="empty-state">
                     <div class="empty-icon">📝</div>
-                    <strong>No tasks yet</strong>
-                    <p>Add your first task using the box above.</p>
+                    <strong>
+                        {% if search_query %}No matching tasks found{% else %}No tasks yet{% endif %}
+                    </strong>
+                    <p>
+                        {% if search_query %}
+                            Try another task name or click Clear.
+                        {% else %}
+                            Add your first task using the box above.
+                        {% endif %}
+                    </p>
                 </div>
             {% endif %}
         </section>

@@ -1,3 +1,4 @@
+
 from flask import Flask, render_template, request, redirect, url_for, flash
 import sqlite3
 from pathlib import Path
@@ -26,13 +27,24 @@ def initialize_database():
 
 @app.route("/")
 def home():
+    search_query = request.args.get("search", "").strip()
+
     with get_db_connection() as connection:
-        tasks = connection.execute(
+        all_tasks = connection.execute(
             "SELECT id, title, completed FROM tasks ORDER BY id DESC"
         ).fetchall()
 
-    total = len(tasks)
-    completed_count = sum(task["completed"] for task in tasks)
+        if search_query:
+            tasks = connection.execute(
+                """SELECT id, title, completed FROM tasks
+                   WHERE title LIKE ? ORDER BY id DESC""",
+                ("%" + search_query + "%",)
+            ).fetchall()
+        else:
+            tasks = all_tasks
+
+    total = len(all_tasks)
+    completed_count = sum(task["completed"] for task in all_tasks)
     pending_count = total - completed_count
 
     return render_template(
@@ -40,7 +52,8 @@ def home():
         tasks=tasks,
         total=total,
         completed_count=completed_count,
-        pending_count=pending_count
+        pending_count=pending_count,
+        search_query=search_query
     )
 
 
